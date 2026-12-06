@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Warm Market Palette -->
+    <linearGradient id="awningTerracotta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D96B43" />
+      <stop offset="100%" stop-color="#B84F28" />
+    </linearGradient>
+    <linearGradient id="crateWood" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2B77B" />
+      <stop offset="100%" stop-color="#C59654" />
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#734128" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Clean Warm Cream iOS Background -->
+  <rect width="512" height="512" rx="116" fill="#FBF8F3"/>
+  <rect x="2" y="2" width="508" height="508" rx="114" fill="none" stroke="#EFE6D8" stroke-width="2.5"/>
+
+  <!-- Étal de Marchande (Market Stall) -->
+  <g transform="translate(256, 210)" filter="url(#softShadow)">
+    
+    <!-- Circular back glow -->
+    <circle cx="0" cy="0" r="140" fill="#FFFFFF" stroke="#EFE6D8" stroke-width="2"/>
+
+    <!-- Roof / Awning (Auvent rayé de marchande) -->
+    <!-- Awning Back Wall -->
+    <path d="M-100,-40 L100,-40 L115,-5 L-115,-5 Z" fill="#D96B43" opacity="0.15"/>
+    
+    <!-- Wooden Stall Support Posts (Piliers en bois) -->
+    <line x1="-85" y1="-30" x2="-85" y2="50" stroke="#9A6B3D" stroke-width="5" stroke-linecap="round"/>
+    <line x1="85" y1="-30" x2="85" y2="50" stroke="#9A6B3D" stroke-width="5" stroke-linecap="round"/>
+    
+    <!-- Striped Awning Ribs (Rayures auvent Terracotta & Crème) -->
+    <!-- Stripe 1 (Left) -->
+    <path d="M-105,-42 L-65,-42 L-72, -2 L-118,-2 Z" fill="#D96B43"/>
+    <!-- Stripe 2 (Cream) -->
+    <path d="M-65,-42 L-25,-42 L-28, -2 L-72,-2 Z" fill="#FDFBF7"/>
+    <!-- Stripe 3 (Center Terracotta) -->
+    <path d="M-25,-42 L25,-42 L28, -2 L-28,-2 Z" fill="#D96B43"/>
+    <!-- Stripe 4 (Cream) -->
+    <path d="M25,-42 L65,-42 L72, -2 L28,-2 Z" fill="#FDFBF7"/>
+    <!-- Stripe 5 (Right Terracotta) -->
+    <path d="M65,-42 L105,-42 L118, -2 L72,-2 Z" fill="#D96B43"/>
+
+    <!-- Scalloped Awning Fringe (Franges festonnées de l'auvent) -->
+    <path d="M-118,-2 Q-95,14 -72,-2 Q-50,14 -28,-2 Q0,14 28,-2 Q50,14 72,-2 Q95,14 118,-2" 
+          fill="#D96B43" stroke="#B84F28" stroke-width="2"/>
+
+    <!-- Counter / Table Top (Comptoir de vente en bois) -->
+    <rect x="-95" y="24" width="190" height="12" rx="4" fill="#C59654" stroke="#9A6B3D" stroke-width="1.5"/>
+    <!-- Counter Skirt -->
+    <path d="M-90,36 L90,36 L82,85 L-82,85 Z" fill="#EADBC8" stroke="#D3BEA8" stroke-width="1.5"/>
+    <line x1="-50" y1="36" x2="-45" y2="85" stroke="#D3BEA8" stroke-width="1.5"/>
+    <line x1="0" y1="36" x2="0" y2="85" stroke="#D3BEA8" stroke-width="1.5"/>
+    <line x1="50" y1="36" x2="45" y2="85" stroke="#D3BEA8" stroke-width="1.5"/>
+
+    <!-- Wooden Crates with Harvest Produce (Cagettes garnies de récolte) -->
+    <!-- Crate 1: Apples / Peaches -->
+    <rect x="-78" y="6" width="46" height="22" rx="3" fill="url(#crateWood)" stroke="#9A6B3D" stroke-width="1"/>
+    <!-- Apples / Peaches inside -->
+    <circle cx="-68" cy="4" r="8" fill="#E24B36"/>
+    <circle cx="-55" cy="2" r="9" fill="#F59E0B"/>
+    <circle cx="-44" cy="5" r="7.5" fill="#E24B36"/>
+    <path d="-66,0 Q-64,-6 -60,-4" stroke="#2E7D32" stroke-width="1.5" fill="none"/>
+
+    <!-- Crate 2: Pumpkin & Farm produce -->
+    <rect x="-24" y="2" width="48" height="26" rx="3" fill="url(#crateWood)" stroke="#9A6B3D" stroke-width="1"/>
+    <!-- Big Pumpkin in center -->
+    <circle cx="0" cy="0" r="14" fill="#E67E22"/>
+    <ellipse cx="0" cy="0" rx="8" ry="14" fill="#F39C12"/>
+    <rect x="-1.5" y="-17" width="3" height="5" rx="1" fill="#2E7D32"/>
+
+    <!-- Crate 3: Fresh Eggs & Jars -->
+    <rect x="32" y="6" width="46" height="22" rx="3" fill="url(#crateWood)" stroke="#9A6B3D" stroke-width="1"/>
+    <!-- Eggs / Jars inside -->
+    <ellipse cx="44" cy="4" rx="6" ry="8" fill="#FDF2E9" stroke="#E0C3A0" stroke-width="1"/>
+    <ellipse cx="56" cy="2" rx="6" ry="8" fill="#FDF2E9" stroke="#E0C3A0" stroke-width="1"/>
+    <ellipse cx="68" cy="5" rx="6" ry="8" fill="#FDF2E9" stroke="#E0C3A0" stroke-width="1"/>
+  </g>
+
+  <!-- Typography: MINGGOLA in true display -->
+  <text x="256" y="398" 
+        text-anchor="middle" 
+        font-family="'Minggola', serif" 
+        font-weight="normal" 
+        font-size="44" 
+        letter-spacing="2" 
+        fill="#3A2E28">L'Étal du Marché</text>
+
+  <!-- Clean Subtitle -->
+  <text x="256" y="432" 
+        text-anchor="middle" 
+        font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif" 
+        font-weight="700" 
+        font-size="12" 
+        letter-spacing="5" 
+        fill="#B84F28">SUIVI DES VENTES &amp; RÉCOLTE</text>
+</svg>

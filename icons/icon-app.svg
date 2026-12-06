@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="appBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E07A52" />
+      <stop offset="100%" stop-color="#C25A32" />
+    </linearGradient>
+    <linearGradient id="crateWood" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2CCA0" />
+      <stop offset="100%" stop-color="#D9A873" />
+    </linearGradient>
+    <filter id="softGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#4A1E0D" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+
+  <!-- iOS App Icon: Warm Terracotta Gradient (Lumineux et Chaleureux, pas noir) -->
+  <rect width="512" height="512" fill="url(#appBg)"/>
+
+  <!-- Subtle circle frame -->
+  <circle cx="256" cy="256" r="190" fill="#FFFFFF" opacity="0.08"/>
+
+  <!-- Étal de marchande au centre -->
+  <g transform="translate(256, 240) scale(1.6)" filter="url(#softGlow)">
+    <!-- Wooden posts -->
+    <line x1="-65" y1="-25" x2="-65" y2="45" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+    <line x1="65" y1="-25" x2="65" y2="45" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+
+    <!-- Awning Striped (Auvent rayé Blanc & Or chaud) -->
+    <!-- Stripe 1 -->
+    <path d="M-80,-35 L-50,-35 L-55,-2 L-90,-2 Z" fill="#FDFBF7"/>
+    <!-- Stripe 2 -->
+    <path d="M-50,-35 L-20,-35 L-22,-2 L-55,-2 Z" fill="#F5B041"/>
+    <!-- Stripe 3 (Center) -->
+    <path d="M-20,-35 L20,-35 L22,-2 L-22,-2 Z" fill="#FDFBF7"/>
+    <!-- Stripe 4 -->
+    <path d="M20,-35 L50,-35 L55,-2 L22,-2 Z" fill="#F5B041"/>
+    <!-- Stripe 5 -->
+    <path d="M50,-35 L80,-35 L90,-2 L55,-2 Z" fill="#FDFBF7"/>
+
+    <!-- Feston auvent bas -->
+    <path d="M-90,-2 Q-72,10 -55,-2 Q-38,10 -22,-2 Q0,10 22,-2 Q38,10 55,-2 Q72,10 90,-2" 
+          fill="#FDFBF7" stroke="#E59866" stroke-width="1.5"/>
+
+    <!-- Counter / Comptoir en bois clair -->
+    <rect x="-75" y="18" width="150" height="10" rx="3" fill="#FFF5EB"/>
+    <!-- Base skirt -->
+    <path d="M-70,28 L70,28 L64,68 L-64,68 Z" fill="#FCEBD9"/>
+    <line x1="-35" y1="28" x2="-32" y2="68" stroke="#EACDB0" stroke-width="1.5"/>
+    <line x1="0" y1="28" x2="0" y2="68" stroke="#EACDB0" stroke-width="1.5"/>
+    <line x1="35" y1="28" x2="32" y2="68" stroke="#EACDB0" stroke-width="1.5"/>
+
+    <!-- Crates & Produce -->
+    <!-- Crate Left: Apples / Red fruit -->
+    <rect x="-60" y="4" width="36" height="18" rx="2.5" fill="url(#crateWood)"/>
+    <circle cx="-52" cy="2" r="6" fill="#E74C3C"/>
+    <circle cx="-42" cy="1" r="6.5" fill="#F39C12"/>
+    <circle cx="-33" cy="3" r="5.5" fill="#E74C3C"/>
+
+    <!-- Crate Center: Pumpkin -->
+    <rect x="-18" y="0" width="36" height="22" rx="2.5" fill="url(#crateWood)"/>
+    <circle cx="0" cy="-2" r="11" fill="#E67E22"/>
+    <ellipse cx="0" cy="-2" rx="6" ry="11" fill="#F39C12"/>
+    <rect x="-1" y="-15" width="2" height="4" rx="1" fill="#27AE60"/>
+
+    <!-- Crate Right: Farm Eggs -->
+    <rect x="24" y="4" width="36" height="18" rx="2.5" fill="url(#crateWood)"/>
+    <ellipse cx="34" cy="3" rx="5" ry="6.5" fill="#FFFFFF"/>
+    <ellipse cx="43" cy="1" rx="5" ry="6.5" fill="#FFF8E7"/>
+    <ellipse cx="52" cy="3" rx="5" ry="6.5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Title "L'ÉTAL" at bottom -->
+  <text x="256" y="450" 
+        text-anchor="middle" 
+        font-family="'Minggola', serif" 
+        font-weight="bold" 
+        font-size="42" 
+        letter-spacing="5" 
+        fill="#FFFFFF">L'ÉTAL</text>
+</svg>
