@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>L'Étal du Marché — Caisse, Stocks & Factures</title>
+
+  <!-- PWA & Apple Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#D96B43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Le Potager">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/logo-marche.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            terracotta: {
+              DEFAULT: '#D96B43',
+              dark: '#B84F28',
+              light: '#FBECE6'
+            },
+            sage: {
+              DEFAULT: '#3D6B4E',
+              light: '#EBF3EE'
+            },
+            amberMarket: {
+              DEFAULT: '#E89A3C',
+              light: '#FDF3E3'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Custom Style with Minggola -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-full flex flex-col bg-[#FAF6F0] text-stone-900 antialiased selection:bg-terracotta selection:text-white">
+
+  <!-- ========================================== -->
+  <!-- ÉCRAN D'ACCUEIL NETFLIX ("QUI VEND ?")     -->
+  <!-- ========================================== -->
+  <div id="netflixScreen" class="fixed inset-0 z-50 bg-[#FAF6F0]/95 backdrop-blur-md hidden flex-col items-center justify-center p-6 transition-all duration-300">
+    <div class="w-full max-w-xl mx-auto flex flex-col items-center text-center space-y-6">
+      
+      <!-- Brand & Title -->
+      <div class="space-y-2">
+        <div class="w-16 h-16 rounded-full bg-white p-0.5 flex items-center justify-center shadow-md border-2 border-stone-200/80 mx-auto overflow-hidden">
+          <img src="icons/logo-marche.png" alt="L'Étal du Marché" class="w-full h-full object-cover">
+        </div>
+        <h2 class="font-minggola text-3xl sm:text-4xl font-bold text-stone-900 tracking-tight">
+          Qui vend aujourd'hui ?
+        </h2>
+        <p class="text-xs sm:text-sm text-stone-500 font-medium">
+          Sélectionnez votre profil vendeur pour ouvrir la caisse de l'étal
+        </p>
+      </div>
+
+      <!-- Grille de Profils Vendeurs façon Netflix -->
+      <div id="netflixProfilesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 w-full pt-4">
+        <!-- Rendu dynamique par JS -->
+      </div>
+
+      <!-- Footer optionnel -->
+      <div class="pt-6 border-t border-stone-200/60 w-full flex items-center justify-between text-xs text-stone-400">
+        <button onclick="closeNetflixScreen()" class="hover:text-stone-700 transition">
+          Continuer sans profil
+        </button>
+        <button onclick="switchTab('tab-settings'); closeNetflixScreen();" class="hover:text-terracotta font-semibold transition">
+          Gérer les profils
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- iOS Top Header -->
+  <header class="glass-header sticky top-0 z-40 px-4 pt-safe pb-3 transition-all">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      
+      <!-- Logo Étal de Marchande & Titre Minggola -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('tab-pos')">
+        <div class="w-12 h-12 rounded-full bg-white p-0.5 flex items-center justify-center shadow-sm border border-stone-200/80 shrink-0 overflow-hidden">
+          <img src="icons/logo-marche.png" alt="L'Étal du Marché" class="w-full h-full object-cover">
+        </div>
+        <div>
+          <h1 id="headerShopName" class="font-minggola text-2xl font-bold tracking-tight text-stone-900 leading-none">
+            L'Étal du Marché
+          </h1>
+          <p class="text-[10px] uppercase tracking-widest text-terracotta font-bold mt-0.5">
+            Caisse &bull; Stocks &bull; Factures
+          </p>
+        </div>
+      </div>
+
+      <!-- Bouton Sélecteur Vendeur façon Netflix -->
+      <button id="userPillBtn" onclick="showNetflixWelcomeScreen()" class="btn-touch flex items-center gap-2 bg-white border border-stone-200 hover:border-terracotta py-1.5 px-3 rounded-full shadow-sm text-xs font-medium text-stone-800 transition">
+        <img id="headerUserAvatarImg" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Vendeur&backgroundColor=fbece6" alt="Mini personnage" class="w-6 h-6 rounded-full bg-[#FAF6F0] border border-stone-200">
+        <span id="headerUserName" class="max-w-[90px] truncate font-bold text-stone-800">Choisir</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400"></i>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- Main Scrollable Content avec dégagement intégral -->
+  <main class="flex-1 px-4 py-4 pb-tabbar max-w-2xl mx-auto w-full">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: CAISSE TACTILE (SAISIE DU JOUR)     -->
+    <!-- ========================================== -->
+    <section id="tab-pos" class="tab-pane active space-y-4">
+      
+      <!-- Date Bar with Today Button -->
+      <div class="card-harvest p-3 flex flex-wrap items-center justify-between gap-3 bg-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#FBECE6] text-terracotta flex items-center justify-center">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <label for="saleDateInput" class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+              Date de vente
+            </label>
+            <input type="date" id="saleDateInput" class="font-numbers font-bold text-stone-900 text-sm bg-transparent outline-none cursor-pointer">
+          </div>
+        </div>
+
+        <button type="button" onclick="setTodayDate()" class="btn-touch px-3 py-1.5 rounded-xl bg-[#FBECE6] text-terracotta hover:bg-orange-100 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>Aujourd'hui</span>
+        </button>
+      </div>
+
+      <!-- Total Jour Hero Card (Warm Terracotta Lumineux) -->
+      <div class="card-total p-5">
+        <div class="relative z-10 flex items-start justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white tracking-wider uppercase backdrop-blur-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+              Total Panier Calculé
+            </span>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="liveTotalAmount" class="font-numbers text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+                0.00
+              </span>
+              <span class="text-2xl font-bold text-amber-200">€</span>
+            </div>
+          </div>
+          
+          <div class="text-right">
+            <span class="text-xs text-orange-100 font-medium">Articles</span>
+            <div id="liveItemsCount" class="font-numbers text-2xl font-bold text-white">0</div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-orange-100">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-white"></i>
+            <span>Vendeur : <strong id="liveUserDisplay" class="text-white font-bold cursor-pointer underline" onclick="showNetflixWelcomeScreen()">Choisir</strong></span>
+          </div>
+          <button onclick="clearCurrentForm()" class="btn-touch text-white/80 hover:text-white flex items-center gap-1 transition underline underline-offset-2">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Effacer</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION ACHETEUR / CLIENT -->
+      <div class="card-harvest p-4 bg-white space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-minggola text-base font-bold text-stone-900 flex items-center gap-2">
+            <i data-lucide="user" class="w-4 h-4 text-terracotta"></i>
+            Acheteur / Client
+          </h3>
+          <span class="text-[10px] font-semibold text-stone-400">Pour le reçu &amp; la facture</span>
+        </div>
+
+        <div>
+          <div class="flex gap-2">
+            <input type="text" id="saleBuyerInput" value="Client Comptoir" placeholder="Nom de l'acheteur (ex: Mme Dubois, Restaurant...)" class="flex-1 text-xs p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-terracotta font-semibold">
+            <input type="text" id="saleBuyerContact" placeholder="Tél / Email (facultatif)" class="w-1/3 text-xs p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-terracotta">
+          </div>
+          
+          <div class="flex gap-1.5 mt-2">
+            <button type="button" onclick="setQuickBuyer('Client Comptoir')" class="btn-touch text-[10px] font-semibold px-2 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg text-stone-700">
+              Vente Comptoir
+            </button>
+            <button type="button" onclick="setQuickBuyer('Client Habitué')" class="btn-touch text-[10px] font-semibold px-2 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg text-stone-700">
+              Habitué
+            </button>
+            <button type="button" onclick="setQuickBuyer('Restaurant / Pro')" class="btn-touch text-[10px] font-semibold px-2 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg text-stone-700">
+              Pro / Resto
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATUT DU PAIEMENT & MODE DE RÈGLEMENT -->
+      <div class="card-harvest p-4 bg-white space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-minggola text-base font-bold text-stone-900 flex items-center gap-2">
+            <i data-lucide="wallet" class="w-4 h-4 text-terracotta"></i>
+            Règlement &amp; Validation
+          </h3>
+          <span class="text-[10px] font-semibold text-stone-400">Statut de la vente</span>
+        </div>
+
+        <input type="hidden" id="salePaymentStatus" value="paid">
+        <input type="hidden" id="salePaymentMethod" value="especes">
+
+        <div class="flex gap-2">
+          <button type="button" id="btnStatusPaid" onclick="selectPaymentStatus('paid')" class="btn-touch flex-1 py-2 rounded-xl text-xs font-bold bg-[#EBF3EE] text-emerald-800 border-2 border-emerald-600 flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Payé immédiatement</span>
+          </button>
+          
+          <button type="button" id="btnStatusPending" onclick="selectPaymentStatus('pending')" class="btn-touch flex-1 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 border border-stone-200 flex items-center justify-center gap-1.5">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span>En attente de paiement</span>
+          </button>
+        </div>
+
+        <div id="paymentMethodContainer" class="pt-2 border-t border-stone-100">
+          <label class="block text-[11px] font-semibold text-stone-500 mb-1.5">Moyen de paiement :</label>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" id="methodBtn-especes" onclick="selectPaymentMethod('especes')" class="method-btn btn-touch py-1.5 rounded-xl text-[11px] font-bold bg-terracotta text-white border border-terracotta text-center">
+              💵 Espèces
+            </button>
+            <button type="button" id="methodBtn-carte" onclick="selectPaymentMethod('carte')" class="method-btn btn-touch py-1.5 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-700 border border-stone-200 text-center">
+              💳 CB
+            </button>
+            <button type="button" id="methodBtn-cheque" onclick="selectPaymentMethod('cheque')" class="method-btn btn-touch py-1.5 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-700 border border-stone-200 text-center">
+              📝 Chèque
+            </button>
+            <button type="button" id="methodBtn-virement" onclick="selectPaymentMethod('virement')" class="method-btn btn-touch py-1.5 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-700 border border-stone-200 text-center">
+              🏦 Virement
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Title Produits avec Alerte Stock -->
+      <div class="flex items-center justify-between pt-1">
+        <h2 class="font-minggola text-xl font-bold text-stone-900">
+          Produits de l'Étal
+        </h2>
+        <span class="text-xs text-stone-500 font-medium">Décrémentation auto du stock</span>
+      </div>
+
+      <!-- Dynamic Product List for POS Entry avec gestion des stocks -->
+      <div id="posProductsList" class="space-y-3">
+        <!-- Rendered by JavaScript -->
+      </div>
+
+      <!-- Note facultative -->
+      <div class="card-harvest p-3">
+        <div class="flex items-center gap-2 mb-1.5 text-xs font-semibold text-stone-600">
+          <i data-lucide="pen-line" class="w-3.5 h-3.5 text-terracotta"></i>
+          <span>Note de la commande (facultatif)</span>
+        </div>
+        <input type="text" id="saleNoteInput" placeholder="Ex: Livraison samedi matin, commande spéciale..." class="w-full text-xs p-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-terracotta transition">
+      </div>
+
+      <!-- Primary Action: Valider l'Achat & Générer la Facture -->
+      <div class="pt-2">
+        <button id="saveSaleBtn" onclick="submitCurrentSale()" class="btn-touch w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-terracotta to-terracotta-dark text-white font-bold text-base shadow-lg shadow-orange-900/15 flex items-center justify-center gap-2.5 hover:opacity-95 transition">
+          <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-200"></i>
+          <span class="font-minggola text-xl font-bold tracking-wide">Valider l'Achat &amp; Décrémenter Stock</span>
+        </button>
+      </div>
+
+      <!-- Dégagement de scroll intégral -->
+      <div class="h-28"></div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: BILANS & ANALYTICS                  -->
+    <!-- ========================================== -->
+    <section id="tab-reports" class="tab-pane space-y-4">
+      
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-minggola text-2xl font-bold text-stone-900">Bilans de l'Étal</h2>
+          <p class="text-xs text-stone-500">Chiffres d'affaires, stocks &amp; volumes</p>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="btn-touch px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-stone-700 hover:text-stone-900 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Imprimer</span>
+          </button>
+          <button onclick="exportToCSV()" class="btn-touch px-3 py-1.5 rounded-xl bg-terracotta text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:bg-terracotta-dark">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-amber-200"></i>
+            <span>Export Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Controls: Period & User -->
+      <div class="card-harvest p-3 grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1">
+            Période
+          </label>
+          <select id="reportPeriodFilter" onchange="refreshReports()" class="w-full text-xs font-semibold text-stone-800 bg-[#FAF6F0] p-2 rounded-xl border border-stone-200 outline-none">
+            <option value="all">Tout l'historique</option>
+            <option value="month">Ce mois-ci</option>
+            <option value="30days">30 derniers jours</option>
+            <option value="7days">7 derniers jours</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1">
+            Vendeur
+          </label>
+          <select id="reportUserFilter" onchange="refreshReports()" class="w-full text-xs font-semibold text-stone-800 bg-[#FAF6F0] p-2 rounded-xl border border-stone-200 outline-none">
+            <option value="all">Tous les vendeurs</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Synthèse par Unités de Mesure & Valeur Stock -->
+      <div class="card-harvest p-4 space-y-2">
+        <h3 class="font-minggola text-base font-bold text-stone-900 flex items-center gap-2">
+          <i data-lucide="scale" class="w-4 h-4 text-terracotta"></i>
+          Synthèse des Volumes &amp; Stocks
+        </h3>
+        <div id="reportUnitsSummaryContainer">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        
+        <div class="card-harvest p-3.5 bg-gradient-to-br from-white to-[#FAF6F0]">
+          <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block">Chiffre d'Affaires</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpiTotalRevenue" class="font-numbers text-xl sm:text-2xl font-extrabold text-stone-900">0.00</span>
+            <span class="text-sm font-bold text-terracotta">€</span>
+          </div>
+          <span class="text-[10px] text-emerald-700 font-semibold mt-0.5 block">&bull; Total facturé</span>
+        </div>
+
+        <div class="card-harvest p-3.5 bg-gradient-to-br from-white to-[#FAF6F0]">
+          <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block">Jours de Vente</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpiTotalDays" class="font-numbers text-xl sm:text-2xl font-extrabold text-stone-900">0</span>
+            <span class="text-xs font-medium text-stone-400">j</span>
+          </div>
+          <span class="text-[10px] text-stone-500 font-medium mt-0.5 block">&bull; Sessions marché</span>
+        </div>
+
+        <div class="card-harvest p-3.5 bg-gradient-to-br from-white to-[#FAF6F0]">
+          <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block">Moyenne / Jour</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpiAvgDaily" class="font-numbers text-xl sm:text-2xl font-extrabold text-stone-900">0.00</span>
+            <span class="text-sm font-bold text-terracotta">€</span>
+          </div>
+          <span class="text-[10px] text-stone-500 font-medium mt-0.5 block">&bull; Panier moyen</span>
+        </div>
+
+        <div class="card-harvest p-3.5 bg-gradient-to-br from-white to-[#FAF6F0]">
+          <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block">Produit N°1 (€)</span>
+          <div id="kpiTopProduct" class="mt-1 text-sm font-bold text-stone-900 truncate">
+            --
+          </div>
+          <span id="kpiTopProductVal" class="text-[10px] text-amberMarket font-semibold mt-0.5 block">0 €</span>
+        </div>
+
+      </div>
+
+      <!-- Chart 1: Donut -->
+      <div class="card-harvest p-4">
+        <h3 class="font-minggola text-base font-bold text-stone-900 mb-2 flex items-center gap-2">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-terracotta"></i>
+          Part du Chiffre d'Affaires par Produit
+        </h3>
+        <div class="relative h-60 w-full flex items-center justify-center">
+          <canvas id="chartRevenuePie"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Timeline -->
+      <div class="card-harvest p-4">
+        <h3 class="font-minggola text-base font-bold text-stone-900 mb-2 flex items-center gap-2">
+          <i data-lucide="trending-up" class="w-4 h-4 text-terracotta"></i>
+          Évolution des Ventes dans le Temps
+        </h3>
+        <div class="relative h-56 w-full">
+          <canvas id="chartRevenueTimeline"></canvas>
+        </div>
+      </div>
+
+      <!-- Detail Table: Bilan Produit & Stocks -->
+      <div class="card-harvest p-4">
+        <h3 class="font-minggola text-base font-bold text-stone-900 mb-3 flex items-center gap-2">
+          <i data-lucide="list-ordered" class="w-4 h-4 text-terracotta"></i>
+          Détail par Produit &amp; Stocks Restants
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-stone-200 text-stone-400 font-semibold uppercase tracking-wider text-[10px]">
+                <th class="pb-2">Produit</th>
+                <th class="pb-2 text-right">Tarif</th>
+                <th class="pb-2 text-right">Volume</th>
+                <th class="pb-2 text-right">Total CA</th>
+                <th class="pb-2 text-right">Part %</th>
+              </tr>
+            </thead>
+            <tbody id="reportProductsTableBody" class="divide-y divide-stone-100 font-medium">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bilan par Utilisateur / Vendeur -->
+      <div class="card-harvest p-4">
+        <h3 class="font-minggola text-base font-bold text-stone-900 mb-3 flex items-center gap-2">
+          <i data-lucide="users" class="w-4 h-4 text-terracotta"></i>
+          Performance par Vendeur
+        </h3>
+        <div id="reportUsersContainer" class="space-y-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="h-28"></div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: JOURNAL DES VENTES & FACTURES       -->
+    <!-- ========================================== -->
+    <section id="tab-history" class="tab-pane space-y-4">
+      
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-minggola text-2xl font-bold text-stone-900">Journal &amp; Factures</h2>
+          <p class="text-xs text-stone-500">Suivi des achats, statuts de paiement &amp; reçus</p>
+        </div>
+        <button onclick="exportToCSV()" class="btn-touch px-3 py-1.5 rounded-xl bg-terracotta text-white text-xs font-semibold flex items-center gap-1.5 shadow hover:bg-terracotta-dark">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-200"></i>
+          <span>Excel (CSV)</span>
+        </button>
+      </div>
+
+      <!-- Filtres rapides par statut -->
+      <div class="flex gap-1.5">
+        <button id="statusFilter-all" onclick="filterHistoryByStatus('all')" class="filter-status-btn btn-touch px-3 py-1.5 rounded-xl text-xs font-bold bg-terracotta text-white shadow-sm">
+          Toutes les ventes
+        </button>
+        <button id="statusFilter-paid" onclick="filterHistoryByStatus('paid')" class="filter-status-btn btn-touch px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700">
+          ✓ Payées
+        </button>
+        <button id="statusFilter-pending" onclick="filterHistoryByStatus('pending')" class="filter-status-btn btn-touch px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700">
+          ⏳ En attente
+        </button>
+      </div>
+
+      <!-- Search & Quick Filter -->
+      <div class="card-harvest p-2.5 flex items-center gap-2 bg-white">
+        <i data-lucide="search" class="w-4 h-4 text-stone-400"></i>
+        <input type="text" id="historySearchInput" oninput="filterHistoryList()" placeholder="Rechercher une facture (N°, client, produit, date, vendeur...)" class="w-full text-xs bg-transparent outline-none">
+      </div>
+
+      <!-- Sales List Container -->
+      <div id="historySalesList" class="space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="h-28"></div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: RÉGLAGES, TARIFS & STOCKS          -->
+    <!-- ========================================== -->
+    <section id="tab-settings" class="tab-pane space-y-4">
+      
+      <div>
+        <h2 class="font-minggola text-2xl font-bold text-stone-900">Tarifs &amp; Stocks</h2>
+        <p class="text-xs text-stone-500">Gestion des prix, réapprovisionnement &amp; vendeurs</p>
+      </div>
+
+      <!-- 0. Informations du Commerce (pour les factures) -->
+      <div class="card-harvest p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-minggola text-base font-bold text-stone-900 flex items-center gap-2">
+            <i data-lucide="store" class="w-4 h-4 text-terracotta"></i>
+            Mon Commerce (Infos Facture)
+          </h3>
+          <span class="text-[10px] font-semibold text-stone-400">Affiché sur vos factures</span>
+        </div>
+
+        <form id="shopSettingsForm" onsubmit="saveShopSettingsForm(event)" class="space-y-2.5 text-xs">
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-500 mb-1">Nom du commerce / de l'étal</label>
+            <input type="text" id="shopNameInput" placeholder="Ex: Le Petit Potager, Ferme des Lilas..." class="w-full p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta font-semibold">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Adresse</label>
+              <input type="text" id="shopAddressInput" placeholder="Ex: 113 Rue de Saint-Cyr" class="w-full p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Code postal &amp; Ville</label>
+              <input type="text" id="shopCityInput" placeholder="Ex: 69370 Saint-Didier" class="w-full p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Téléphone</label>
+              <input type="tel" id="shopPhoneInput" placeholder="Ex: 06 12 34 56 78" class="w-full p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Email</label>
+              <input type="email" id="shopEmailInput" placeholder="Ex: contact@monetal.fr" class="w-full p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+            </div>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="btn-touch px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-bold hover:bg-terracotta-dark shadow-sm">
+              Enregistrer les infos du commerce
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 1. Tarifs Unitaires & Stocks Réels -->
+      <div class="card-harvest p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-minggola text-base font-bold text-stone-900 flex items-center gap-2">
+            <i data-lucide="boxes" class="w-4 h-4 text-terracotta"></i>
+            Grille des Tarifs &amp; Stocks Magasin
+          </h3>
+          <button onclick="openAddProductModal()" class="btn-touch text-xs font-bold text-terracotta hover:text-terracotta-dark flex items-center gap-1">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>Nouveau produit</span>
+          </button>
+        </div>
+        <p class="text-xs text-stone-500 mb-3">Ajustez les prix et le stock disponible de vos récoltes.</p>
+        
+        <div id="settingsProductsList" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- 2. Gestion des Utilisateurs (Mini Personnages) -->
+      <div class="card-harvest p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-minggola text-base font-bold text-stone-900 flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 text-terracotta"></i>
+            Profils Vendeurs (Mini Personnages)
+          </h3>
+          <button onclick="openAddUserModal()" class="btn-touch text-xs font-bold text-terracotta hover:text-terracotta-dark flex items-center gap-1">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            <span>Nouveau vendeur</span>
+          </button>
+        </div>
+        <p class="text-xs text-stone-500 mb-3">Rôles 100% personnalisables avec mini personnages stylés.</p>
+
+        <div id="settingsUsersList" class="space-y-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- 3. Guide PWA iOS -->
+      <div class="card-harvest p-4 bg-white">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#FBECE6] text-terracotta flex items-center justify-center shrink-0">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-minggola text-base font-bold text-stone-900">
+              Installer l'application sur iPhone / iPad
+            </h4>
+            <ol class="text-xs text-stone-600 mt-2 space-y-1 list-decimal list-inside font-medium">
+              <li>Ouvrez cette page dans <strong>Safari</strong> sur votre appareil.</li>
+              <li>Appuyez sur le bouton <strong>Partager</strong> <i data-lucide="share" class="w-3 h-3 inline text-terracotta"></i>.</li>
+              <li>Sélectionnez <strong>« Sur l'écran d'accueil »</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Sauvegarde & Base de données -->
+      <div class="card-harvest p-4">
+        <h3 class="font-minggola text-base font-bold text-stone-900 mb-1 flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-terracotta"></i>
+          Base de Données Locale
+        </h3>
+        <p class="text-xs text-stone-500 mb-3">
+          Toutes les ventes sont enregistrées dans votre appareil (IndexedDB).
+        </p>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackupJSON()" class="btn-touch py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="download-cloud" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span>Sauvegarder (JSON)</span>
+          </button>
+          
+          <label class="btn-touch py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer text-center">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span>Restaurer (JSON)</span>
+            <input type="file" id="importJsonInput" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+          </label>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-stone-100 flex justify-between items-center">
+          <span class="text-[11px] text-stone-400">Remise à zéro</span>
+          <button onclick="confirmResetDefaults()" class="text-xs text-red-600 hover:text-red-700 font-semibold underline">
+            Réinitialiser l'application
+          </button>
+        </div>
+      </div>
+
+      <div class="h-28"></div>
+
+    </section>
+
+  </main>
+
+  <!-- iOS Bottom Tab Bar (Fixed & Warm) -->
+  <nav class="glass-nav fixed bottom-0 left-0 right-0 z-40 pb-safe">
+    <div class="max-w-2xl mx-auto flex items-center justify-around h-16 px-2">
+      
+      <button onclick="switchTab('tab-pos')" id="tabBtn-tab-pos" class="tab-button active flex-1 flex flex-col items-center justify-center py-1 text-terracotta font-bold transition">
+        <i data-lucide="store" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] tracking-tight">Caisse</span>
+      </button>
+
+      <button onclick="switchTab('tab-reports')" id="tabBtn-tab-reports" class="tab-button flex-1 flex flex-col items-center justify-center py-1 text-stone-400 hover:text-stone-700 transition">
+        <i data-lucide="bar-chart-2" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-medium tracking-tight">Bilans</span>
+      </button>
+
+      <button onclick="switchTab('tab-history')" id="tabBtn-tab-history" class="tab-button flex-1 flex flex-col items-center justify-center py-1 text-stone-400 hover:text-stone-700 transition">
+        <i data-lucide="receipt" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-medium tracking-tight">Journal</span>
+      </button>
+
+      <button onclick="switchTab('tab-settings')" id="tabBtn-tab-settings" class="tab-button flex-1 flex flex-col items-center justify-center py-1 text-stone-400 hover:text-stone-700 transition">
+        <i data-lucide="boxes" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-medium tracking-tight">Tarifs &amp; Stocks</span>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- MODALES                                    -->
+  <!-- ========================================== -->
+
+  <!-- MODALE FACTURE / REÇU EXACTEMENT COMME L'EXEMPLE DU MARCHÉ -->
+  <div id="invoiceModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div id="invoiceContent" class="w-full max-w-2xl my-auto animate-fade-in">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </div>
+
+  <!-- MODALE PRODUIT AVEC GESTION DU STOCK & BANQUE D'IMAGES EN FRANÇAIS HAUTE QUALITÉ -->
+  <div id="productModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-100">
+        <h3 id="productModalTitle" class="font-minggola text-xl font-bold text-stone-900">Ajouter un Produit</h3>
+        <button onclick="closeProductModal()" class="text-stone-400 hover:text-stone-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="productForm" onsubmit="saveProductModal(event)" class="space-y-3.5">
+        <input type="hidden" id="pmId">
+        
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Nom du produit</label>
+          <input type="text" id="pmName" required placeholder="Ex: Fraises Gariguette, Miel de Fleurs, Pommes..." oninput="autoSuggestImageFromName(this.value)" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta font-semibold">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Unité</label>
+            <select id="pmUnit" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none font-semibold">
+              <option value="kg">kg (Kilogramme)</option>
+              <option value="pot">pot (Confiture/Miel)</option>
+              <option value="unité">unité (Pièce/Œufs)</option>
+              <option value="bouteille">bouteille (Jus/Huile)</option>
+              <option value="barquette">barquette (Fruits rouges)</option>
+              <option value="botte">botte (Carottes/Herbes)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Prix Unit. (€)</label>
+            <input type="number" id="pmPrice" step="0.01" min="0" required placeholder="Ex: 4.50" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta font-bold">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Stock Initial</label>
+            <input type="number" id="pmStock" step="0.5" min="0" required placeholder="Ex: 25" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta font-bold">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Description / Mention tarif</label>
+          <input type="text" id="pmDesc" placeholder="Ex: Prix au kg ou par pot" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+        </div>
+
+        <!-- BANQUE D'IMAGES ALIMENTAIRES EN FRANÇAIS HAUTE DÉFINITION -->
+        <div class="pt-3 border-t border-stone-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+              <span>Photo du Produit</span>
+              <span class="text-[10px] text-terracotta font-extrabold bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">Images Fruits &amp; Légumes HD</span>
+            </label>
+            <span id="galleryCountLabel" class="text-[10px] text-stone-400 font-semibold">80+ photos</span>
+          </div>
+          
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-terracotta shadow-sm shrink-0 bg-stone-100">
+              <img id="pmImagePreview" src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1">
+              <input type="text" id="pmImage" class="w-full text-[11px] p-2 rounded-xl border border-stone-200 outline-none text-stone-500 font-mono" placeholder="URL de l'image sélectionnée">
+              <p class="text-[10px] text-stone-400 mt-1">Sélectionnez une photo ci-dessous ou saisissez un nom en français</p>
+            </div>
+          </div>
+
+          <!-- Champ de recherche en français avec filtrage instantané -->
+          <div class="flex gap-1.5">
+            <div class="relative flex-1">
+              <input type="text" 
+                     id="imageSearchInput" 
+                     oninput="handleImageSearchInput(this.value)" 
+                     onkeydown="if(event.key==='Enter'){event.preventDefault(); searchOnlineImages();}" 
+                     placeholder="Rechercher en français : fraise, cerise, miel, confiture, carotte, pêche..." 
+                     class="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 outline-none focus:border-terracotta font-semibold">
+              <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            </div>
+            <button type="button" onclick="searchOnlineImages()" class="btn-touch px-3 py-2 bg-terracotta text-white rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 shadow-sm" title="Recherche approfondie en ligne">
+              <span>Web HD</span>
+            </button>
+          </div>
+
+          <!-- Filtres rapides par Catégories d'aliments -->
+          <div class="flex gap-1 overflow-x-auto pb-1 text-[10px]">
+            <button type="button" onclick="quickSearchCategory('')" class="cat-pill px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg font-bold text-stone-700 shrink-0">Tous</button>
+            <button type="button" onclick="quickSearchCategory('Fruits')" class="cat-pill px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg font-semibold text-stone-700 shrink-0">🍎 Fruits</button>
+            <button type="button" onclick="quickSearchCategory('Légumes')" class="cat-pill px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg font-semibold text-stone-700 shrink-0">🥕 Légumes</button>
+            <button type="button" onclick="quickSearchCategory('Épicerie')" class="cat-pill px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg font-semibold text-stone-700 shrink-0">🍯 Confitures &amp; Miels</button>
+            <button type="button" onclick="quickSearchCategory('Ferme')" class="cat-pill px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg font-semibold text-stone-700 shrink-0">🧀 Ferme &amp; Pain</button>
+            <button type="button" onclick="quickSearchCategory('Aromates')" class="cat-pill px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg font-semibold text-stone-700 shrink-0">🌿 Aromates</button>
+          </div>
+
+          <!-- Galerie de photos haute définition avec noms en français -->
+          <div id="freeImageGallery" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-2 bg-stone-50 rounded-2xl border border-stone-200">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2 rounded-xl text-stone-600 text-xs font-semibold hover:bg-stone-100">
+            Annuler
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta text-white text-xs font-bold hover:bg-terracotta-dark shadow">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE VENDEUR AVEC RÔLE PERSONNALISABLE & MINI PERSONNAGE DICEBEAR -->
+  <div id="addUserModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-100">
+        <h3 id="addUserModalTitle" class="font-minggola text-lg font-bold text-stone-900">Nouveau Profil Marchand</h3>
+        <button onclick="closeAddUserModal()" class="text-stone-400 hover:text-stone-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="addUserForm" onsubmit="submitNewUser(event)" class="space-y-3">
+        
+        <!-- Preview du Mini Personnage généré par DiceBear -->
+        <div class="flex flex-col items-center justify-center p-3 bg-[#FAF6F0] rounded-2xl border border-stone-200">
+          <img id="newUserAvatarPreview" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Lucas&backgroundColor=fbece6" class="w-20 h-20 rounded-full border-2 border-terracotta bg-white p-1 shadow-sm">
+          <button type="button" onclick="randomizeAvatarSeed()" class="mt-2 text-[11px] font-bold text-terracotta flex items-center gap-1 hover:underline">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Changer de personnage au hasard</span>
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Prénom ou Nom du Vendeur</label>
+          <input type="text" id="newUserName" required oninput="updateNewUserAvatarPreview()" placeholder="Ex: Sophie, Thomas, Emma, Lucas..." class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta font-semibold">
+        </div>
+
+        <!-- RÔLE 100% PERSONNALISABLE (Demande explicite) -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Rôle personnalisé</label>
+          <input type="text" id="newUserRole" placeholder="Tapez votre rôle (ex: Gérante, Vendeur marché du samedi, Cueilleur...)" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta font-semibold">
+          
+          <!-- Suggestions rapides de rôle -->
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            <button type="button" onclick="setCustomRole('Gérante')" class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-700">Gérante</button>
+            <button type="button" onclick="setCustomRole('Vendeur Marché')" class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-700">Vendeur Marché</button>
+            <button type="button" onclick="setCustomRole('Responsable Récolte')" class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-700">Récolte</button>
+            <button type="button" onclick="setCustomRole('Boutique Ferme')" class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-700">Boutique</button>
+            <button type="button" onclick="setCustomRole('Saisonnier')" class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-700">Saisonnier</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Style d'illustration</label>
+          <select id="newUserAvatarStyle" onchange="updateNewUserAvatarPreview()" class="w-full text-xs p-2 rounded-xl border border-stone-200 outline-none">
+            <option value="adventurer">Aventurier</option>
+            <option value="lorelei">Dessin doux</option>
+            <option value="personas">Personas</option>
+            <option value="micah">Minimaliste</option>
+            <option value="bottts">Robot mignon</option>
+          </select>
+        </div>
+
+        <!-- INFOS DU COMMERCE (Affiché au 1er profil ou modifiable) -->
+        <div id="shopSetupSection" class="pt-3 border-t border-stone-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+              <i data-lucide="store" class="w-3.5 h-3.5 text-terracotta"></i>
+              <span>Coordonnées du Commerce (Factures)</span>
+            </span>
+          </div>
+          <input type="text" id="newShopName" placeholder="Nom du commerce (ex: Le Petit Potager)" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta font-semibold">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="newShopAddress" placeholder="Adresse (ex: 12 rue du Marché)" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+            <input type="text" id="newShopCity" placeholder="CP & Ville (ex: 69000 Lyon)" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="tel" id="newShopPhone" placeholder="Téléphone" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+            <input type="email" id="newShopEmail" placeholder="Email (ex: contact@etal.fr)" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 outline-none focus:border-terracotta">
+          </div>
+        </div>
+
+        <input type="hidden" id="newUserAvatarSvg" value="https://api.dicebear.com/7.x/adventurer/svg?seed=Lucas&backgroundColor=fbece6">
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeAddUserModal()" class="px-4 py-2 rounded-xl text-stone-600 text-xs font-semibold hover:bg-stone-100">
+            Annuler
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta text-white text-xs font-bold hover:bg-terracotta-dark shadow">
+            Créer ce profil
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#D96B43] text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transform -translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <i id="toastIcon" data-lucide="check" class="w-4 h-4 text-amber-200"></i>
+    <span id="toastMsg">Action effectuée</span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn(err));
+      });
+    }
+  </script>
+</body>
+</html>
